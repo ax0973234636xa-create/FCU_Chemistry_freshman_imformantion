@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>逢甲大學化學工程學系 新生資訊網</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+        }
+
+        /* 頁面通用樣式 */
+        .page {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 第一頁：封面背景與全螢幕點擊手勢 */
+        #page-cover {
+            background-image: url('封面.jpg');
+            cursor: pointer;
+        }
+
+        /* 第二頁：目錄背景 */
+        #page-catalog {
+            background-image: url('目錄.jpg');
+        }
+
+        /* 熱區：系上活動 */
+        .hotspot-activity {
+            position: absolute;
+            left: 4.5%;
+            top: 40%;
+            width: 12%;
+            height: 42%;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* 熱區：系學會 */
+        .hotspot-department {
+            position: absolute;
+            left: 19.5%;
+            top: 40%;
+            width: 11.5%;
+            height: 42%;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* 熱區：迎新宿營 */
+        .hotspot-camp {
+            position: absolute;
+            left: 35.5%;
+            top: 34%;
+            width: 13%;
+            height: 48%;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* 熱區：系隊 */
+        .hotspot-team {
+            position: absolute;
+            left: 51.5%;
+            top: 40%;
+            width: 12%;
+            height: 42%;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* 熱區：經驗談 */
+        .hotspot-experience {
+            position: absolute;
+            left: 66.5%;
+            top: 40%;
+            width: 12%;
+            height: 42%;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* 熱區：校園地圖 */
+        .hotspot-map {
+            position: absolute;
+            left: 81.5%;
+            top: 42%;
+            width: 12.5%;
+            height: 42%;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* 紅色驚嘆號：可愛風大字體與半透明圓角框 */
+        .exclamation-mark {
+            display: none;
+            position: absolute;
+            top: -68px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff2a4b;
+            font-size: 52px;
+            font-weight: 900;
+            line-height: 1;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(4px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            padding: 2px 18px 6px 18px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            text-shadow: 0px 3px 6px rgba(255, 42, 75, 0.3);
+            animation: bounceCute 0.6s infinite alternate ease-in-out;
+        }
+
+        @keyframes bounceCute {
+            from { 
+                transform: translateX(-50%) translateY(0) scale(1); 
+            }
+            to { 
+                transform: translateX(-50%) translateY(-10px) scale(1.1); 
+            }
+        }
+
+        .hotspot-activity:hover .exclamation-mark,
+        .hotspot-department:hover .exclamation-mark,
+        .hotspot-camp:hover .exclamation-mark,
+        .hotspot-team:hover .exclamation-mark,
+        .hotspot-experience:hover .exclamation-mark,
+        .hotspot-map:hover .exclamation-mark {
+            display: block;
+        }
+
+        /* 第三頁：系學會1 */
+        #page-department {
+            background-image: url('系學會1.jpg');
+        }
+
+        /* 第四頁：迎新宿營 */
+        #page-camp {
+            background-image: url('迎新宿營.jpg');
+        }
+
+        /* 第五頁：校園地圖 */
+        #page-map {
+            background-image: url('校園地圖.jpg');
+        }
+
+        /* 第六～九頁：系上活動1~4 */
+        #page-activity1 { background-image: url('系上活動1.jpg'); }
+        #page-activity2 { background-image: url('系上活動2.jpg'); }
+        #page-activity3 { background-image: url('系上活動3.jpg'); }
+        #page-activity4 { background-image: url('系上活動4.jpg'); }
+
+        /* 第十～十一頁：經驗談1~2 */
+        #page-experience1 { background-image: url('經驗談1.jpg'); }
+        #page-experience2 { background-image: url('經驗談2.jpg'); }
+
+        /* 第十二～十三頁：費用1~2 */
+        #page-fee1 { background-image: url('費用1.jpg'); }
+        #page-fee2 { background-image: url('費用2.jpg'); }
+
+        /* 第十四～十六頁：系隊（系男籃、系男排、系女排） */
+        #page-team1 { background-image: url('系男籃.jpg'); }
+        #page-team2 { background-image: url('系男排.jpg'); }
+        #page-team3 { background-image: url('系女排.jpg'); }
+
+        /* 右下角灰白通用按鈕 */
+        .btn-back {
+            position: absolute;
+            right: 25px;
+            bottom: 25px;
+            padding: 10px 22px;
+            background-color: #f2f2f2;
+            color: #333333;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.2s, transform 0.1s;
+            z-index: 20;
+        }
+
+        .btn-back:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-back:active {
+            transform: scale(0.96);
+        }
+
+        /* 右側正中間箭頭按鈕 */
+        .btn-side-right {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 14px 22px;
+            background-color: #f2f2f2;
+            color: #333333;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.2s, transform 0.1s;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-side-right:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .btn-side-right:active {
+            transform: translateY(-50%) scale(0.96);
+        }
+
+        /* 經驗談2 hover 時浮現「回到目錄」提示框 */
+        .btn-side-right .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            right: 115%;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(30, 30, 30, 0.82);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: normal;
+            padding: 6px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(2px);
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            pointer-events: none;
+        }
+
+        .btn-side-right:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- 第一頁：封面 -->
+    <div id="page-cover" class="page active"></div>
+
+    <!-- 第二頁：目錄 -->
+    <div id="page-catalog" class="page">
+        <div id="hotspot-activity" class="hotspot-activity">
+            <span class="exclamation-mark">！</span>
+        </div>
+        <div id="hotspot-department" class="hotspot-department">
+            <span class="exclamation-mark">！</span>
+        </div>
+        <div id="hotspot-camp" class="hotspot-camp">
+            <span class="exclamation-mark">！</span>
+        </div>
+        <div id="hotspot-team" class="hotspot-team">
+            <span class="exclamation-mark">！</span>
+        </div>
+        <div id="hotspot-experience" class="hotspot-experience">
+            <span class="exclamation-mark">！</span>
+        </div>
+        <div id="hotspot-map" class="hotspot-map">
+            <span class="exclamation-mark">！</span>
+        </div>
+    </div>
+
+    <!-- 第三頁：系學會1 -->
+    <div id="page-department" class="page">
+        <button id="btn-dept-next" class="btn-back">Next !</button>
+    </div>
+
+    <!-- 第四頁：迎新宿營 -->
+    <div id="page-camp" class="page">
+        <button id="btn-back-from-camp" class="btn-back">回到目錄</button>
+    </div>
+
+    <!-- 第五頁：校園地圖 -->
+    <div id="page-map" class="page">
+        <button id="btn-back-from-map" class="btn-back">回到目錄</button>
+    </div>
+
+    <!-- 第六頁：系上活動1 -->
+    <div id="page-activity1" class="page">
+        <button id="btn-act1-next" class="btn-back">more ! </button>
+    </div>
+
+    <!-- 第七頁：系上活動2 -->
+    <div id="page-activity2" class="page">
+        <button id="btn-act2-next" class="btn-back">more ! </button>
+    </div>
+
+    <!-- 第八頁：系上活動3 -->
+    <div id="page-activity3" class="page">
+        <button id="btn-act3-next" class="btn-back">more ! </button>
+    </div>
+
+    <!-- 第九頁：系上活動4 -->
+    <div id="page-activity4" class="page">
+        <button id="btn-act4-catalog" class="btn-back">回到目錄 </button>
+    </div>
+
+    <!-- 第十頁：經驗談1 -->
+    <div id="page-experience1" class="page">
+        <button id="btn-exp1-next" class="btn-side-right" title="下一頁">➜</button>
+    </div>
+
+    <!-- 第十一頁：經驗談2 -->
+    <div id="page-experience2" class="page">
+        <button id="btn-exp2-catalog" class="btn-side-right" title="回到目錄">
+            ➜
+            <span class="tooltip-text">回到目錄</span>
+        </button>
+    </div>
+
+    <!-- 第十二頁：費用1 -->
+    <div id="page-fee1" class="page">
+        <button id="btn-fee1-next" class="btn-back">繳費資訊</button>
+    </div>
+
+    <!-- 第十三頁：費用2 -->
+    <div id="page-fee2" class="page">
+        <button id="btn-fee2-catalog" class="btn-back">回到目錄</button>
+    </div>
+
+    <!-- 第十四頁：系男籃 -->
+    <div id="page-team1" class="page">
+        <button id="btn-team1-next" class="btn-back">Next ! </button>
+    </div>
+
+    <!-- 第十五頁：系男排 -->
+    <div id="page-team2" class="page">
+        <button id="btn-team2-next" class="btn-back">Next ! </button>
+    </div>
+
+    <!-- 第十六頁：系女排 -->
+    <div id="page-team3" class="page">
+        <button id="btn-team3-catalog" class="btn-back">回到目錄</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const pageCover = document.getElementById('page-cover');
+            const pageCatalog = document.getElementById('page-catalog');
+            const pageDepartment = document.getElementById('page-department');
+            const pageCamp = document.getElementById('page-camp');
+            const pageMap = document.getElementById('page-map');
+            const pageActivity1 = document.getElementById('page-activity1');
+            const pageActivity2 = document.getElementById('page-activity2');
+            const pageActivity3 = document.getElementById('page-activity3');
+            const pageActivity4 = document.getElementById('page-activity4');
+            const pageExperience1 = document.getElementById('page-experience1');
+            const pageExperience2 = document.getElementById('page-experience2');
+            const pageFee1 = document.getElementById('page-fee1');
+            const pageFee2 = document.getElementById('page-fee2');
+            const pageTeam1 = document.getElementById('page-team1');
+            const pageTeam2 = document.getElementById('page-team2');
+            const pageTeam3 = document.getElementById('page-team3');
+            
+            const hotspotActivity = document.getElementById('hotspot-activity');
+            const hotspotDepartment = document.getElementById('hotspot-department');
+            const hotspotCamp = document.getElementById('hotspot-camp');
+            const hotspotTeam = document.getElementById('hotspot-team');
+            const hotspotExperience = document.getElementById('hotspot-experience');
+            const hotspotMap = document.getElementById('hotspot-map');
+
+            const btnDeptNext = document.getElementById('btn-dept-next');
+            const btnBackFromCamp = document.getElementById('btn-back-from-camp');
+            const btnBackFromMap = document.getElementById('btn-back-from-map');
+            const btnAct1Next = document.getElementById('btn-act1-next');
+            const btnAct2Next = document.getElementById('btn-act2-next');
+            const btnAct3Next = document.getElementById('btn-act3-next');
+            const btnAct4Catalog = document.getElementById('btn-act4-catalog');
+            const btnExp1Next = document.getElementById('btn-exp1-next');
+            const btnExp2Catalog = document.getElementById('btn-exp2-catalog');
+            const btnFee1Next = document.getElementById('btn-fee1-next');
+            const btnFee2Catalog = document.getElementById('btn-fee2-catalog');
+            const btnTeam1Next = document.getElementById('btn-team1-next');
+            const btnTeam2Next = document.getElementById('btn-team2-next');
+            const btnTeam3Catalog = document.getElementById('btn-team3-catalog');
+
+            // 頁面切換處理函式
+            function showPage(targetPage) {
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                targetPage.classList.add('active');
+            }
+
+            // 1. 第一頁全螢幕點擊 -> 切換至第二頁目錄
+            pageCover.addEventListener('click', () => {
+                showPage(pageCatalog);
+            });
+
+            // 2. 第二頁點擊熱區處理
+            hotspotActivity.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageActivity1);
+            });
+
+            hotspotDepartment.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageDepartment);
+            });
+
+            hotspotCamp.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageCamp);
+            });
+
+            hotspotTeam.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageTeam1);
+            });
+
+            hotspotExperience.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageExperience1);
+            });
+
+            hotspotMap.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageMap);
+            });
+
+            // 3. 各頁面返回與分頁按鈕事件
+            // 第三頁（系學會1）-> 第十二頁（費用1）
+            btnDeptNext.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageFee1);
+            });
+
+            // 第十二頁（費用1）-> 第十三頁（費用2）
+            btnFee1Next.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageFee2);
+            });
+
+            // 第十三頁（費用2）-> 第二頁（目錄）
+            btnFee2Catalog.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageCatalog);
+            });
+
+            btnBackFromCamp.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageCatalog);
+            });
+
+            btnBackFromMap.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageCatalog);
+            });
+
+            btnAct1Next.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageActivity2);
+            });
+
+            btnAct2Next.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageActivity3);
+            });
+
+            btnAct3Next.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageActivity4);
+            });
+
+            btnAct4Catalog.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageCatalog);
+            });
+
+            // 經驗談1 -> 經驗談2 (點擊右側箭頭)
+            btnExp1Next.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageExperience2);
+            });
+
+            // 經驗談2 -> 回到目錄 (點擊右側箭頭)
+            btnExp2Catalog.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageCatalog);
+            });
+
+            // 系隊流轉：第十四頁 (系男籃) -> 第十五頁 (系男排)
+            btnTeam1Next.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageTeam2);
+            });
+
+            // 第十五頁 (系男排) -> 第十六頁 (系女排)
+            btnTeam2Next.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageTeam3);
+            });
+
+            // 第十六頁 (系女排) -> 回到目錄
+            btnTeam3Catalog.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage(pageCatalog);
+            });
+        });
+    </script>
+</body>
+</html>
